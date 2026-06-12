@@ -9,6 +9,7 @@ import 'package:dart_style/dart_style.dart';
 import 'package:glob/glob.dart';
 import 'package:glob/list_local_fs.dart';
 import 'package:injectable/injectable.dart';
+import 'package:injectable_generator/code_builder/allocator.dart';
 import 'package:injectable_generator/code_builder/builder_utils.dart';
 import 'package:injectable_generator/code_builder/library_builder.dart';
 import 'package:injectable_generator/models/dependency_config.dart';
@@ -168,7 +169,7 @@ class InjectableConfigGenerator extends GeneratorForAnnotation<InjectableInit> {
 
     final generatedLib = generator.generate();
     final emitter = DartEmitter(
-      allocator: _HashedAllocator(),
+      allocator: HashedAllocator(),
       orderDirectives: true,
       useNullSafetySyntax: usesNullSafety,
     );
@@ -309,32 +310,4 @@ class InjectableConfigGenerator extends GeneratorForAnnotation<InjectableInit> {
       }
     }
   }
-}
-
-/// The reason to use this allocator is to avoid changing in the alias of the imports
-/// With this allocator, we can hash the url of the import and use it as an alias
-/// This will make sure that the alias is consistent across multiple runs avoiding conflicts
-class _HashedAllocator implements Allocator {
-  static const _doNotPrefix = ['dart:core'];
-
-  final _imports = <String, int>{};
-
-  String? _url;
-  @override
-  String allocate(Reference reference) {
-    final symbol = reference.symbol;
-    _url = reference.url;
-    if (_url == null || _doNotPrefix.contains(_url)) {
-      return symbol!;
-    }
-
-    return '_i${_imports.putIfAbsent(_url!, _hashedUrl)}.$symbol';
-  }
-
-  int _hashedUrl() => _url.hashCode / 1000000 ~/ 1;
-
-  @override
-  Iterable<Directive> get imports => _imports.keys.map(
-        (u) => Directive.import(u, as: '_i${_imports[u]}'),
-      );
 }
