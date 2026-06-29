@@ -1,0 +1,7 @@
+# Dart/build artifacts
+.dart_tool/
+.packages
+pubspec.lock
+
+# Generated synthetic target project (recreated by run_e2e.dart)
+e2e/target/

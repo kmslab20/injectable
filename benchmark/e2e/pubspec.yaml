@@ -1,0 +1,6 @@
+name: bench_e2e_runner
+description: Driver scripts for the injectable PR #544 end-to-end benchmark.
+publish_to: none
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"

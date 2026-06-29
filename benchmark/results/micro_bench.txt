@@ -1,0 +1,41 @@
+Changed 16 dependencies!
+2 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+===RUN===
+injectable PR #544 -- HashedAllocator micro-benchmark
+Dart 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+==============================================================================
+
+N = 1000 imports   (31 reps, median)
+  old (pre-#544) : 76.0 us  (76.0 ns/import)
+  new (#544)     : 152.0 us  (152.0 ns/import)
+  overhead       : +100.0 %  (76.0 us total)
+  --- collisions ---
+  distinct hash buckets available : 661
+  OLD duplicate aliases (broken)  : 339  (33.9 % of imports)
+  NEW total linear probes         : 3537
+  NEW longest probe chain         : 81
+
+N = 10000 imports   (15 reps, median)
+  old (pre-#544) : 1085.0 us  (108.5 ns/import)
+  new (#544)     : 195160.0 us  (19516.0 ns/import)
+  overhead       : +17887.1 %  (194075.0 us total)
+  --- collisions ---
+  distinct hash buckets available : 1074
+  OLD duplicate aliases (broken)  : 8926  (89.3 % of imports)
+  NEW total linear probes         : 44654688
+  NEW longest probe chain         : 9962
+
+N = 100000 imports   (9 reps, median)
+  old (pre-#544) : 18622.0 us  (186.2 ns/import)
+  new (#544)     : 22308890.0 us  (223088.9 ns/import)
+  overhead       : +119698.6 %  (22290268.0 us total)
+  --- collisions ---
+  distinct hash buckets available : 1074
+  OLD duplicate aliases (broken)  : 98926  (98.9 % of imports)
+  NEW total linear probes         : 4946311385
+  NEW longest probe chain         : 99927
+
+==============================================================================
+Note: "OLD duplicate aliases" are imports that the pre-#544 code would have
+emitted with a colliding `_iXXX` prefix -- each one is a broken generated import.
