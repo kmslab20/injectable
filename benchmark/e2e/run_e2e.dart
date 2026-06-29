@@ -59,7 +59,17 @@ void main(List<String> args) async {
   final newAllocator = allocatorFile.readAsStringSync(); // current = #544
 
   final target = '$repoRoot/benchmark/e2e/target';
-  final rows = <String>['n,variant,median_s,all_s'];
+
+  // Merge with any existing results so re-runs add sizes instead of clobbering.
+  final outFile = File('$repoRoot/benchmark/results/e2e_bench.csv');
+  final merged = <String, String>{}; // key "n|variant" -> full csv row
+  if (outFile.existsSync()) {
+    for (final line in outFile.readAsLinesSync().skip(1)) {
+      if (line.trim().isEmpty) continue;
+      final p = line.split(',');
+      merged['${p[0]}|${p[1]}'] = line;
+    }
+  }
 
   try {
     for (final n in sizes) {
@@ -97,8 +107,8 @@ void main(List<String> args) async {
         }
         times.sort();
         final median = times[times.length ~/ 2];
-        rows.add('$n,$variant,${median.toStringAsFixed(3)},'
-            '${times.map((t) => t.toStringAsFixed(2)).join('|')}');
+        merged['$n|$variant'] = '$n,$variant,${median.toStringAsFixed(3)},'
+            '${times.map((t) => t.toStringAsFixed(2)).join('|')}';
         _log('  -> $variant median: ${median.toStringAsFixed(2)}s');
       }
     }
@@ -108,7 +118,14 @@ void main(List<String> args) async {
     _log('restored allocator.dart to #544 version');
   }
 
-  final outFile = File('$repoRoot/benchmark/results/e2e_bench.csv');
+  final sorted = merged.values.toList()
+    ..sort((a, b) {
+      final na = int.parse(a.split(',')[0]);
+      final nb = int.parse(b.split(',')[0]);
+      if (na != nb) return na.compareTo(nb);
+      return a.split(',')[1].compareTo(b.split(',')[1]);
+    });
+  final rows = ['n,variant,median_s,all_s', ...sorted];
   outFile.writeAsStringSync('${rows.join('\n')}\n');
   _log('\nwrote ${outFile.path}');
   stdout.writeln('\n${rows.join('\n')}');
